@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Yayladağı Sürüş</title>
+<meta name="claude:search" content="Yayladağı ilçesinin gerçek sokakları, binaları ve dağlarıyla yapılmış üç boyutlu araba sürme oyunu. Oyuncu arabaya biner, sokaklarda serbestçe gezer, haritadaki yolu izleyip görevleri yapar, arabadan inip yürür. Gerçekçi görünümlü açık dünya, sürüş simülasyonu.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--b:#0b4ea2;--b2:#083a7c;--w:#f7f8f5;--y:#ffc61a;--k:#10151c;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#0c1118;overflow:hidden;overscroll-behavior:none}
+body{font:500 16px/1.4 Barlow,system-ui,sans-serif;color:var(--w);user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:0}
+button{font:600 18px/1 "Barlow Condensed",sans-serif;color:var(--w);background:var(--b);border:2px solid var(--w);border-radius:9px;min-height:48px;padding:0 20px;cursor:pointer;letter-spacing:.01em}
+button:hover{background:#1160c4}button:focus-visible{outline:3px solid var(--y);outline-offset:3px}button[aria-pressed=true]{background:var(--w);color:var(--b2)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Oyun ekranı"></canvas>
+<style>
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;overflow-y:auto;touch-action:pan-y;padding:calc(24px + var(--st)) calc(28px + var(--sr)) calc(28px + var(--sb)) calc(36px + var(--sl));background:linear-gradient(90deg,rgba(6,12,20,.72) 0,rgba(6,12,20,.34) 40%,transparent 66%)}
+.sign{background:var(--b);border:4px solid var(--w);outline:3px solid var(--b);border-radius:12px;padding:14px 26px 12px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.sign h1{margin:0;font:800 clamp(38px,6.4vw,64px)/.98 "Barlow Condensed",sans-serif;letter-spacing:.015em}
+.sign p{margin:6px 0 0;font:600 clamp(17px,2vw,21px)/1.2 "Barlow Condensed",sans-serif}
+#menu>.sign{margin-top:auto}#menu .go{margin:22px 0 16px;display:flex;gap:12px;flex-wrap:wrap}
+#play{background:var(--y);color:#141414;border-color:#141414;min-height:62px;font-size:26px;font-weight:800;padding:0 34px}#play:hover{background:#ffd451}
+.opts{display:grid;gap:10px;max-width:640px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row b{font:600 17px/1 "Barlow Condensed",sans-serif;width:74px}.row button{min-height:44px;font-size:17px;padding:0 14px;background:rgba(8,58,124,.82);border-width:1.5px}.row button[aria-pressed=true]{background:var(--w)}
+.sw{width:44px;padding:0!important;min-width:44px;border-radius:50%!important;border-width:3px!important;background:linear-gradient(135deg,var(--a) 0 56%,var(--c) 56%)!important}.sw[aria-pressed=true]{outline:3px solid var(--y);outline-offset:2px}
+#keys{margin:16px 0 0;max-width:640px;font-size:15px;line-height:1.55;color:#e8edf2;text-shadow:0 1px 3px #000}#keys kbd{font:600 14px "Barlow Condensed",sans-serif;background:rgba(247,248,245,.94);color:#111;border-radius:5px;padding:2px 7px;margin:0 1px}
+#load{position:fixed;inset:0;background:#0b1a2c;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;z-index:9;transition:opacity .7s}
+#bar{width:min(440px,78vw);height:14px;border:2px solid var(--w);border-radius:9px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--y)}#lt{font:600 19px "Barlow Condensed",sans-serif;min-height:1.4em;text-align:center}
+#credit{position:fixed;right:calc(14px + var(--sr));bottom:calc(10px + var(--sb));font-size:13px;color:#dfe6ec;max-width:min(46ch,44vw);text-align:right;text-shadow:0 1px 3px #000}#credit summary{cursor:pointer;list-style:none;padding:10px 0}#credit a{color:#ffe08a}
+@media(max-width:760px){#menu{padding:18px;background:linear-gradient(0deg,rgba(6,12,20,.86),rgba(6,12,20,.2) 78%)}#credit{display:none}}
+@media(max-height:560px){#keys{display:none}#menu{padding:14px calc(20px + var(--sr)) calc(14px + var(--sb)) calc(24px + var(--sl))}#menu>.sign{padding:8px 18px 7px}#menu>.sign h1{font-size:34px}#menu>.sign p{display:none}#menu .go{margin:12px 0 10px}#play{min-height:52px;font-size:23px}.opts{gap:8px 26px;max-width:none}}
+@media(max-height:560px) and (min-width:760px){.opts{grid-template-columns:auto auto}.row b{width:62px}.row button{padding:0 11px;font-size:16px}}
+</style>
+<div id="load"><div class="sign" style="text-align:center"><h1>YAYLADAĞI</h1><p>Rakım 435 m</p></div><div id="bar" role="progressbar" aria-label="Yükleniyor"><i></i></div><div id="lt">Harita açılıyor</div></div>
+<section id="menu" class="hide" aria-label="Başlangıç">
+ <div class="sign"><h1>YAYLADAĞI SÜRÜŞ</h1><p>Gerçek sokaklar, gerçek dağlar</p></div>
+ <div class="go"><button id="play">Arabaya bin</button><button id="walk">Yürüyerek başla</button></div>
+ <div class="opts">
+  <div class="row" id="oColor" role="group" aria-label="Araba rengi"><b>Araba</b></div>
+  <div class="row" id="oStart" role="group" aria-label="Başlangıç yeri"><b>Yer</b></div>
+  <div class="row" id="oTime" role="group" aria-label="Saat"><b>Saat</b></div>
+  <div class="row" id="oWea" role="group" aria-label="Hava"><b>Hava</b></div>
+  <div class="row" id="oQ" role="group" aria-label="Görüntü"><b>Görüntü</b></div>
+  <div class="row" id="oSes" role="group" aria-label="Ses"><b>Ses</b></div>
+ </div>
+ <p id="keys"></p>
+</section>
+<details id="credit"><summary>Harita ve model kaynakları</summary>Sokaklar: © OpenStreetMap katkıcıları (ODbL). Binalar: OpenStreetMap ve Microsoft Building Footprints (ODbL). Uydu renkleri: Sentinel-2 cloudless 2020, EOX IT Services (değiştirilmiş Copernicus Sentinel verisi içerir). Yükseklik: Mapzen/AWS Terrain Tiles. Araba: Car Concept, Unity Fan, Eric Chadwick ve Darmstadt Graphics Group (CC BY 4.0, değiştirildi). Yüzeyler ve bitkiler: Poly Haven (CC0). İnsanlar ve hayvanlar: Microsoft Rocketbox (MIT).</details>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;font-family:"Barlow Condensed",sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+#mapw{position:absolute;left:calc(22px + var(--sl));bottom:calc(22px + var(--sb));width:clamp(128px,19vmin,216px);aspect-ratio:1;border-radius:50%;border:3px solid rgba(247,248,245,.92);overflow:hidden;background:#26313b;box-shadow:0 6px 24px rgba(0,0,0,.4)}#mapw canvas{position:absolute;inset:0;width:100%;height:100%}
+#spd{position:absolute;right:calc(26px + var(--sr));bottom:calc(20px + var(--sb));text-align:right;line-height:.86}#spd b{font-size:clamp(54px,9.4vmin,92px);font-weight:700;font-variant-numeric:tabular-nums}#spd span{font-size:22px;font-weight:600;margin-left:6px}#spd small{display:block;font-size:19px;font-weight:600;margin-top:8px}
+#place{position:absolute;right:calc(26px + var(--sr));bottom:calc(136px + var(--sb));text-align:right;font-weight:600;font-size:23px;line-height:1.12;transition:opacity .5s}#place em{display:block;font-style:normal;font-size:19px;font-weight:500}
+#task{position:absolute;left:50%;top:calc(18px + var(--st));transform:translateX(-50%);max-width:min(640px,86vw);background:var(--b);border:3px solid var(--w);border-radius:10px;padding:10px 20px;font-size:clamp(19px,2.5vmin,24px);font-weight:600;line-height:1.2;text-align:center;text-shadow:none;display:flex;gap:14px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35)}#task i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--y);white-space:nowrap}
+#hint{position:absolute;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);font-size:22px;font-weight:600;text-align:center;max-width:52vw;transition:opacity .3s}#hint kbd{font:700 19px "Barlow Condensed";background:var(--w);color:#111;border-radius:6px;padding:1px 9px;text-shadow:none}
+#cho{position:absolute;right:calc(24px + var(--sr));top:calc(18px + var(--st));display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}#cho svg{width:34px;height:34px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+#big{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);text-align:center;font-weight:800;font-size:clamp(40px,8vmin,76px);line-height:1;opacity:0;transition:opacity .35s;color:var(--w)}#big small{display:block;font-size:.44em;font-weight:600;margin-top:10px}
+#tm{position:absolute;left:calc(22px + var(--sl));top:calc(18px + var(--st));display:flex;gap:8px;pointer-events:auto}#tm button{min-width:48px;padding:0 12px;background:rgba(8,40,84,.62);border-width:1.5px;font-size:17px;text-shadow:none}
+#tm button[aria-pressed=true]{background:var(--y);color:#111;border-color:#111}#dbg{position:absolute;left:calc(22px + var(--sl));top:calc(76px + var(--st));font:600 15px/1.3 "Barlow Condensed",sans-serif;background:rgba(0,0,0,.5);padding:4px 8px;border-radius:6px}
+#touch{position:absolute;inset:0}#touch button{position:absolute;pointer-events:auto;background:rgba(10,24,40,.42);border:2px solid rgba(255,255,255,.72);border-radius:50%;width:clamp(64px,17vmin,96px);height:clamp(64px,17vmin,96px);padding:0;font-size:20px;font-weight:700;touch-action:none;text-shadow:none}#touch button.on{background:rgba(255,198,26,.78);color:#111}
+#tL{left:calc(18px + var(--sl));bottom:calc(26px + var(--sb))}#tR{left:calc(30px + clamp(64px,17vmin,96px) + var(--sl));bottom:calc(26px + var(--sb))}#tG{right:calc(18px + var(--sr));bottom:calc(26px + var(--sb));height:clamp(96px,26vmin,140px)!important;border-radius:26px!important}#tB{right:calc(34px + clamp(64px,17vmin,96px) + var(--sr));bottom:calc(26px + var(--sb))}#tE{right:calc(18px + var(--sr));bottom:calc(150px + 6vmin + var(--sb))}#tH{right:calc(34px + clamp(64px,17vmin,96px) + var(--sr));bottom:calc(124px + 6vmin + var(--sb))}
+.istouch #bM,.istouch #place{display:none}.istouch #mapw{bottom:auto;top:calc(80px + var(--st));width:clamp(96px,27vmin,150px);pointer-events:auto}.istouch #spd{right:auto;bottom:auto;left:calc(36px + clamp(96px,27vmin,150px) + var(--sl));top:calc(92px + var(--st));text-align:left}.istouch #spd b{font-size:clamp(38px,9vmin,60px)}.istouch #spd small{font-size:16px;margin-top:6px}.istouch #hint{bottom:calc(36vmin + var(--sb))}
+.istouch #task{left:calc(262px + var(--sl));right:calc(132px + var(--sr));transform:none;width:fit-content;margin:0 auto;max-width:none;padding:9px 16px}
+@media(max-width:700px){.istouch #tm{left:12px;gap:6px}.istouch #tm button{padding:0 9px;font-size:16px;min-width:44px}.istouch #cho{right:12px;gap:6px;font-size:21px}.istouch #cho svg{width:27px;height:27px}.istouch #task{left:14px;right:14px;top:calc(78px + var(--st))}.istouch #mapw{top:calc(150px + var(--st))}.istouch #spd{top:calc(164px + var(--st))}}
+#stick{position:absolute;left:calc(26px + var(--sl));bottom:calc(26px + var(--sb));width:clamp(110px,30vmin,160px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(10,24,40,.36);pointer-events:auto;touch-action:none}#stick i{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21%;border-radius:50%;background:rgba(255,255,255,.75)}
+#pause{position:fixed;inset:0;display:grid;place-content:center;gap:14px;background:rgba(6,14,26,.66);justify-items:stretch;min-width:280px}#pause h2{margin:0 0 6px;font:800 44px/1 "Barlow Condensed",sans-serif;text-align:center}#pause button{min-width:300px}
+#bigmap{position:fixed;inset:5vmin;border:4px solid var(--w);border-radius:14px;overflow:hidden;background:#26313b;box-shadow:0 20px 80px rgba(0,0,0,.6)}#bigmap canvas{width:100%;height:100%}#bigmap button{position:absolute;right:14px;top:14px}
+</style>
+<div id="hud" class="hide">
+ <div id="tm"><button id="bP" aria-label="Duraklat">Ⅱ</button><button id="bC">Kamera</button><button id="bM">Harita</button><button id="bA" aria-pressed="false">Otomatik</button></div>
+ <div id="dbg" class="hide"></div>
+ <div id="task" class="hide"><span></span><i></i></div>
+ <div id="cho"><svg viewBox="0 0 34 34"><rect x="4" y="3" width="26" height="28" rx="3" fill="#5a2c14"/><path d="M4 12h26M4 21h26M12.7 3v28M21.3 3v28" stroke="#371807" stroke-width="2"/><path d="M4 18h26v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#c2202b"/><path d="M4 18l3 2 3-2 3 2 4-2 3 2 3-2 4 2 3-2" fill="none" stroke="#f3d9b0" stroke-width="1.6"/></svg><span>0 / 30</span></div>
+ <div id="mapw"><canvas id="mm"></canvas></div><div id="spd"><b>0</b><span>km/sa</span><small></small></div><div id="place"></div><div id="hint"></div><div id="big"></div>
+ <div id="touch" class="hide"><button id="tL" aria-label="Sola">◀</button><button id="tR" aria-label="Sağa">▶</button><button id="tG">Gaz</button><button id="tB">Fren</button><button id="tE">İn</button><button id="tH">Korna</button><div id="stick" class="hide"><i></i></div></div>
+</div>
+<div id="bigmap" class="hide"><canvas id="bm"></canvas><button id="bmx">Kapat</button></div>
+<div id="pause" class="hide" role="dialog" aria-label="Duraklatıldı"><h2>Mola</h2><button id="pGo">Devam et</button><button id="pHome">Evin önüne dön</button><button id="pTask">Görevi değiştir</button><button id="pSnd">Sesi kapat</button><button id="pMenu">Başlangıç ekranı</button></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js"}}</script>
+<script type="module" src="./js/main.js"></script>
+</body></html>
